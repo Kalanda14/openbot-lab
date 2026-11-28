@@ -1,0 +1,10 @@
+dep 100: S0 bt 45% caut 19% | A2 k0.7 bt 41% caut 13% wipe 0% | A2 k1 caut 18%
+dep 300: S0 bt 61% caut 29% | A2 k0.7 bt 73% caut 27% wipe 0% | A2 k1 caut 33%
+dep 500: S0 bt 76% caut 41% | A2 k0.7 bt 83% caut 42% wipe 0% | A2 k1 caut 51%
+dep 800: S0 bt 90% caut 59% | A2 k0.7 bt 91% caut 67% wipe 0% | A2 k1 caut 69%
+dep 1000: S0 bt 98% caut 66% | A2 k0.7 bt 99% caut 75% wipe 0% | A2 k1 caut 76%
+dep 1200: S0 bt 100% caut 76% | A2 k0.7 bt 99% caut 82% wipe 0% | A2 k1 caut 85%
+dep 1500: S0 bt 100% caut 87% | A2 k0.7 bt 100% caut 89% wipe 0% | A2 k1 caut 91%
+goal 3000 +100: A2 k0.7 bt 93% caut 88% | S0 caut 93%
+goal 4000 +100: A2 k0.7 bt 92% caut 82% | S0 caut 76%
+goal 4500 +100: A2 k0.7 bt 91% caut 80% | S0 caut 69%

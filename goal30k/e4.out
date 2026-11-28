@@ -1,0 +1,6 @@
+S0 bt: P30k 45% | end<1500 8% | end<750 3% | end<100 0% | p25 $4,802 median $22,537
+S0 caut: P30k 19% | end<1500 53% | end<750 32% | end<100 1% | p25 $680 median $1,224
+A2 k1 bt: P30k 57% | end<1500 7% | end<750 4% | end<100 0% | p25 $20,535 median $30,001
+A2 k1 caut: P30k 18% | end<1500 9% | end<750 6% | end<100 0% | p25 $5,068 median $8,064
+A2 k0.7 bt: P30k 41% | end<1500 8% | end<750 6% | end<100 0% | p25 $7,940 median $25,407
+A2 k0.7 caut: P30k 13% | end<1500 29% | end<750 14% | end<100 0% | p25 $1,143 median $4,299
