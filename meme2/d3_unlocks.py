@@ -85,6 +85,8 @@ def events():
         d = C.daily(sym)
         if d is None:
             continue
+        if not r.get("protocolSlug"):
+            continue
         pj = proto(r["protocolSlug"])
         cs = circ_series(pj) if pj else None
         if cs is None or len(cs) == 0:
@@ -126,7 +128,8 @@ def trade(sym, a, b):
 
 
 def main():
-    ev = events()
+    p = f"{C.D}/d3_events.pkl"
+    ev = pd.read_pickle(p) if os.path.exists(p) else events()
     last = C.daily("BTCUSDT").index[-1]
     rows, kept = [], {}
     for thr in (0.005, 0.01, 0.02, 0.05):
