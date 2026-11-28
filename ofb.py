@@ -46,7 +46,7 @@ def days():
 
 
 def test():
-    rows, hist, prev = [], [], None
+    rows, hist, prev, hist_f = [], [], None, []
     for d, g in days():
         C = g.close.values; fl = (g.buy - g.sell).values; bf = (g.bbuy - g.bsell).values; vol = (g.buy + g.sell).values
         r = dict(d=d)
@@ -64,6 +64,17 @@ def test():
             v = vol[k - 5:k].sum(); imb = fl[k - 5:k].sum() / v if v else 0
             if abs(imb) > 0.2: p6 += np.sign(imb) * (C[k + 4] - C[k - 1]) - RT
         r["OF6"] = p6
+        # PRE-REGISTERED 2026-11-28 (before the Apr25-Mar26 data was read): OF7 fade 30m flow when |f30| > 2 sd of
+        # this day's... (sd from the previous 20 days' 30m flows), hold 30m; OF8 sign of 15:00-15:30 flow -> hold 15:30-15:59
+        sd = np.std(np.concatenate(hist_f[-20:])) if len(hist_f) >= 20 else None
+        p7 = 0.0
+        if sd:
+            for k in range(30, 360, 30):
+                f30 = fl[k - 30:k].sum()
+                if abs(f30) > 2 * sd: p7 += -np.sign(f30) * (C[k + 29] - C[k - 1]) - RT
+        r["OF7"] = p7 if sd else np.nan
+        r["OF8"] = np.sign(fl[330:360].sum()) * (C[-1] - C[359]) - RT
+        hist_f.append(np.array([fl[k - 30:k].sum() for k in range(30, 390, 30)]))
         # B and B+flow (same rules as paths.py, entries/exits at :00/:30 closes)
         o = C[0]
         if len(hist) >= 14 and prev is not None:
@@ -83,15 +94,16 @@ def test():
         hist.append(np.abs(C / o - 1)); prev = C[-1]
         rows.append(r)
     df = pd.DataFrame(rows).set_index("d")
-    tr, te = df[:"2026-07-31"], df["2026-08-01":]
+    cut = sys.argv[2] if len(sys.argv) > 2 else "2026-08-01"   # PRE-REG 2nd round: train < 2026-01-01, test >= 2026-01-01
+    tr, te = df[:pd.Timestamp(cut) - pd.Timedelta(days=1)], df[cut:]
     sh = lambda x: x.mean() / x.std() * np.sqrt(252) if x.std() > 0 else 0
     tt = lambda x: x.mean() / x.std() * np.sqrt(len(x)) if x.std() > 0 else 0
     L = [f"days train {len(tr)} / test {len(te)}; pts per day per 1 NQ-equivalent (MNQ $ = 2x)\n",
          "| setup | TRAIN pts/day | Sharpe | t | TEST pts/day | Sharpe | t |", "|---|---|---|---|---|---|---|"]
-    for c in ("OF1", "OF2", "OF3", "OF4", "OF5", "OF6", "B"):
+    for c in ("OF1", "OF2", "OF3", "OF4", "OF5", "OF6", "OF7", "OF8", "B"):
         a, b = tr[c].dropna(), te[c].dropna()
         L.append(f"| {c} | {a.mean():+.2f} | {sh(a):+.2f} | {tt(a):+.1f} | {b.mean():+.2f} | {sh(b):+.2f} | {tt(b):+.1f} |")
-    open("of_results.md", "w").write("\n".join(L) + "\n"); print("\n".join(L))
+    open(f"of_results_{cut}.md", "w").write("\n".join(L) + "\n"); print("\n".join(L))
 
 
 if __name__ == "__main__":
