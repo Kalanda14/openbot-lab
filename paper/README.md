@@ -1,11 +1,11 @@
 # Paper bot scoreboard (fake money, started 2026-11-27)
 
-days: 1 | book return: +0.05% | Sharpe so far: +nan (needs months to mean anything)
+days: 2 | book return: +0.10% | Sharpe so far: +nan (needs months to mean anything)
 
 | sleeve | total return contribution | days |
 |---|---|---|
 | B | +0.000% | 0 |
-| CARRY | +0.053% | 1 |
+| CARRY | +0.096% | 2 |
 | TREND | +0.000% | 0 |
 
 ## Month challenge (fake EUR400 -> EUR700 in 31 trading days)
@@ -27,4 +27,6 @@ last 10 ledger rows:
 2026-11-27      B 0.000000 raw +0.0000% trades 0
 2026-11-27  TREND 0.000000       pos BTC 0 ETH 0
 2026-11-27  CARRY 0.000531         raw +0.01771%
+2026-11-28  TREND 0.000000       pos BTC 0 ETH 0
+2026-11-28  CARRY 0.000428         raw +0.01425%
 ```
