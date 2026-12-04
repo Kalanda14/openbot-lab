@@ -1,11 +1,11 @@
 # Paper bot scoreboard (fake money, started 2026-11-27)
 
-days: 7 | book return: +0.53% | Sharpe so far: +6.00 (needs months to mean anything)
+days: 7 | book return: +0.45% | Sharpe so far: +5.86 (needs months to mean anything)
 
 | sleeve | total return contribution | days |
 |---|---|---|
 | B | +0.000% | 0 |
-| CARRY | +0.200% | 6 |
+| CARRY | +0.115% | 7 |
 | GOLD | +0.331% | 3 |
 | TREND | +0.000% | 0 |
 
@@ -20,24 +20,22 @@ RUNNING #1 since 2026-11-27 | equity **EUR 513.18** | trading days used 3/31 | l
 
 ## Day-800 bot (fake EUR400 -> EUR800 in one day, high risk)
 
-attempt from 2026-12-02 | state running  | equity **EUR 400.00**
+attempt from 2026-12-03 | state running  | equity **EUR 400.00**
 
 
-2 days: doubled 0%, ended below 100 0%, no-trade/flat 100%
+3 days: doubled 0%, ended below 100 0%, no-trade/flat 100%
 
 ```
    started   result  equity
 2026-11-27 day over   400.0
 2026-11-30 day over   400.0
+2026-12-02 day over   400.0
 ```
 
 last 10 ledger rows:
 
 ```
       date sleeve       ret                  note
-2026-11-30  CARRY  0.000619         raw +0.02063%
-2026-11-30   GOLD -0.002110          raw -1.0552%
-2026-11-30      B  0.000000 raw +0.0000% trades 0
 2026-12-01   GOLD  0.000584          raw +0.2921%
 2026-12-01  TREND  0.000000       pos BTC 0 ETH 0
 2026-12-01  CARRY  0.000656         raw +0.02186%
@@ -45,4 +43,7 @@ last 10 ledger rows:
 2026-12-02  TREND  0.000000       pos BTC 0 ETH 0
 2026-12-02  CARRY  0.000431         raw +0.01435%
 2026-12-03   GOLD  0.004836          raw +2.4178%
+2026-12-03  TREND  0.000000       pos BTC 0 ETH 0
+2026-12-03  CARRY -0.000850         raw -0.02832%
+2026-12-03      B  0.000000 raw +0.0000% trades 0
 ```
