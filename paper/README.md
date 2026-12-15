@@ -12,7 +12,7 @@ days: 18 | book return: +0.16% | Sharpe so far: +0.58 (needs months to mean anyt
 
 ## Month challenge (fake EUR400 -> EUR700 in 31 trading days)
 
-RUNNING #1 since 2026-11-27 | equity **EUR 333.31** | trading days used 8/31 | leverage now 58.2x (cap 78)
+RUNNING #1 since 2026-11-27 | equity **EUR 333.31** | trading days used 9/31 | leverage now 59.5x (cap 78)
 
 | time UTC | sleeve | lev | expo | unit ret | before | after | note |
 |---|---|---|---|---|---|---|---|
