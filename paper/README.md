@@ -1,6 +1,6 @@
 # Paper bot scoreboard (fake money, started 2026-11-27)
 
-days: 19 | book return: +0.17% | Sharpe so far: +0.62 (needs months to mean anything)
+days: 20 | book return: +0.17% | Sharpe so far: +0.60 (needs months to mean anything)
 
 | sleeve | total return contribution | days |
 |---|---|---|
@@ -12,7 +12,7 @@ days: 19 | book return: +0.17% | Sharpe so far: +0.62 (needs months to mean anyt
 
 ## Month challenge (fake EUR400 -> EUR700 in 31 trading days)
 
-RUNNING #1 since 2026-11-27 | equity **EUR 333.31** | trading days used 9/31 | leverage now 59.5x (cap 78)
+RUNNING #1 since 2026-11-27 | equity **EUR 333.31** | trading days used 10/31 | leverage now 60.9x (cap 78)
 
 | time UTC | sleeve | lev | expo | unit ret | before | after | note |
 |---|---|---|---|---|---|---|---|
@@ -28,10 +28,10 @@ RUNNING #1 since 2026-11-27 | equity **EUR 333.31** | trading days used 9/31 | l
 
 ## Day-800 bot (fake EUR400 -> EUR800 in one day, high risk)
 
-attempt from 2026-12-09 | state running  | equity **EUR 400.00**
+attempt from 2026-12-16 | state running  | equity **EUR 400.00**
 
 
-7 days: doubled 14%, ended below 100 14%, no-trade/flat 71%
+8 days: doubled 12%, ended below 100 12%, no-trade/flat 75%
 
 ```
    started   result  equity
@@ -42,20 +42,21 @@ attempt from 2026-12-09 | state running  | equity **EUR 400.00**
 2026-12-04     bust     0.0
 2026-12-07  DOUBLED   800.0
 2026-12-08 day over   400.0
+2026-12-09 day over   400.0
 ```
 
 last 10 ledger rows:
 
 ```
-      date sleeve       ret            note
-2026-12-11  TREND  0.000000 pos BTC 0 ETH 0
-2026-12-11  CARRY -0.000941   raw -0.03137%
-2026-12-12  TREND  0.000000 pos BTC 0 ETH 0
-2026-12-12  CARRY  0.000939   raw +0.03130%
-2026-12-13  TREND  0.000000 pos BTC 0 ETH 0
-2026-12-13  CARRY -0.000425   raw -0.01416%
-2026-12-14  TREND  0.000000 pos BTC 0 ETH 0
-2026-12-14  CARRY  0.000779   raw +0.02596%
-2026-12-15  TREND  0.000000 pos BTC 0 ETH 0
-2026-12-15  CARRY  0.000152   raw +0.00506%
+      date sleeve       ret                  note
+2026-12-11  CARRY -0.000941         raw -0.03137%
+2026-12-12  TREND  0.000000       pos BTC 0 ETH 0
+2026-12-12  CARRY  0.000939         raw +0.03130%
+2026-12-13  TREND  0.000000       pos BTC 0 ETH 0
+2026-12-13  CARRY -0.000425         raw -0.01416%
+2026-12-14  TREND  0.000000       pos BTC 0 ETH 0
+2026-12-14  CARRY  0.000779         raw +0.02596%
+2026-12-15  TREND  0.000000       pos BTC 0 ETH 0
+2026-12-15  CARRY  0.000152         raw +0.00506%
+2026-12-16      B  0.000000 raw +0.0000% trades 0
 ```
