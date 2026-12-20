@@ -38,19 +38,83 @@ def nq5(sym="NQ=F", interval="5m", rng="60d"):
     return d
 
 
+def b_check(rth, day, s, k):
+    """Price + noise band for check k (minutes since 9:30) on `day`, from bars only (replayable)."""
+    today = rth[rth.index.date == day]
+    bar = today[today.index <= today.index[0] + pd.Timedelta(minutes=k)]
+    c = float(bar.c.iloc[-1]); hist = []
+    for x in [x for x in sorted(set(rth.index.date)) if x < day][-14:]:
+        g = rth[rth.index.date == x]
+        at = g[g.index <= g.index[0] + pd.Timedelta(minutes=k)]
+        if len(at): hist.append(abs(at.c.iloc[-1] / g.o.iloc[0] - 1))
+    sg = float(np.mean(hist)) if hist else 0.01
+    return c, max(s["open"], s["pc"]) * (1 + sg), min(s["open"], s["pc"]) * (1 - sg)
+
+
+def b_jobs(day): return day.weekday() == 4 and day.day <= 7
+
+
+def b_mark(s, c, frac, label, day):  # challenge: book B's unit P&L since the last check at the leverage in force
+    u = (s["pnl"] + (s["pos"] * (c - s["e"]) if s["pos"] else 0)) / s["open"]
+    if s.get("blev") and abs(u - s.get("u", 0)) > 0: CH.apply(st, "B", u - s.get("u", 0), frac, label, jobs=b_jobs(day), lev=s["blev"])
+    if s.get("d8lev") and abs(u - s.get("u", 0)) > 0: D8.apply(st, "B", u - s.get("u", 0), s["d8lev"], label, jobs=b_jobs(day))
+    s["u"] = u
+
+
+def b_advance(rth, day, s, upto):
+    """Run every :00/:30 check from 10:00 whose 5m bar is complete by minute `upto`, in order, even if the
+    cron fired late or skipped (GitHub crons are often 30-120 min late; the old 25-min window lost ~90% of checks)."""
+    rt = 2.0  # CFD round trip (pt)
+    for k in range(30, 390, 30):
+        if k <= s.get("last_k", 0) or k + 5 > upto: continue
+        s["last_k"] = k; c, ub, lb = b_check(rth, day, s, k); lab = f"{9 + (30 + k) // 60}:{(30 + k) % 60:02d}"
+        if s["pos"] and ((s["pos"] == 1 and c < ub) or (s["pos"] == -1 and c > lb)):
+            s["pnl"] += (c - s["e"]) * s["pos"] - rt; s["pos"] = 0; s["trades"].append([lab, "exit", c])
+        b_mark(s, c, k / 390, f"B {day:%m-%d} {lab}", day)
+        if not s["pos"]:
+            if c > ub: s["pos"], s["e"] = 1, c; s["trades"].append([lab, "long", c])
+            elif c < lb: s["pos"], s["e"] = -1, c; s["trades"].append([lab, "short", c])
+        live = st.get("CH", {}).get("state") == "running"
+        s["blev"] = CH.lev_for(st, "B", k / 390) if (s["pos"] and live) else 0.0
+        s["d8lev"] = D8.size(st, "B", 0.6 * (390 - k) / 390, b_jobs(day)) if s["pos"] else 0.0
+
+
+def b_finish(rth, day, s):
+    """15:55 NY: flat B, book the day, open the overnight + gold-night legs (works late, from bars)."""
+    rt = 2.0; jobs = b_jobs(day)
+    c = float(rth[rth.index.date == day].c.iloc[-1])
+    if s["pos"]: s["pnl"] += (c - s["e"]) * s["pos"] - rt; s["trades"].append(["15:55", "flat", c]); s["pos"] = 0
+    b_mark(s, c, 1.0, f"B {day:%m-%d} 15:55", day)
+    r = s["pnl"] / s["open"] * (2 if jobs else 1)
+    ledger(day, "B", r * W["B"], f"raw {r:+.4%} trades {len(s['trades'])}"); s["done"] = True; CH.raw(st, "B", s["pnl"] / s["open"])
+    D8.start(st, day)
+    prev = st.get("on_prev"); st["on_prev"] = c
+    live = st.get("CH", {}).get("state") == "running"
+    if prev and c < prev:  # overnight only after a down day (15:55 < previous 15:55)
+        st["ON"] = dict(entry=c, date=str(day), lev=CH.lev_for(st, "ON", 1.0) if live else None, d8lev=D8.size(st, "ON", 1.0))
+    try:
+        gl = nq5("GLD", "5m", "5d"); gl = gl[gl.index.date == day]
+        st["GOLD"] = dict(entry=float(gl.c.iloc[-1]), date=str(day), lev=CH.lev_for(st, "GOLD", 1.0) if live else None)
+    except Exception as ex: print("gold entry failed", ex)
+
+
 def intraday():
     if now.weekday() > 4: return
     d = nq5(); rth = d.between_time("09:30", "15:55")
+    s = st.setdefault("B", {})
+    if s.get("date") and s["date"] != str(now.date()) and not s.get("done"):  # an earlier day was never closed
+        old = dt.date.fromisoformat(s["date"])
+        if (rth.index.date == old).any():
+            b_advance(rth, old, s, 390); b_finish(rth, old, s); print("closed missed day", old)
     today = rth[rth.index.date == now.date()]
     if today.empty: return
     days = sorted(set(rth.index.date))
-    past = [x for x in days if x < now.date()][-14:]
-    o = float(today.o.iloc[0]); s = st.setdefault("B", {})
+    o = float(today.o.iloc[0])
     if s.get("date") != str(now.date()):
         prev = [x for x in days if x < now.date()]
         pc = float(rth[rth.index.date == prev[-1]].c.iloc[-1]) if prev else o
         if abs(pc / o - 1) > 0.08: pc = o  # only a contract-roll glitch, not a real gap
-        s.clear(); s.update(date=str(now.date()), open=o, pc=pc, pos=0, e=0.0, pnl=0.0, done=False, trades=[], u=0.0, blev=0.0)
+        s.clear(); s.update(date=str(now.date()), open=o, pc=pc, pos=0, e=0.0, pnl=0.0, done=False, trades=[], u=0.0, blev=0.0, last_k=0)
         CH.new_day(st, now.date())
         if "ON" in st and st["ON"].get("entry"):  # close overnight at today's 03:30 ET (plan: 15:55 -> 03:30)
             on = st.pop("ON"); x = d[(d.index.date == now.date()) & (d.index.time >= dt.time(3, 30))]
@@ -70,47 +134,8 @@ def intraday():
             except Exception as ex: print("gold settle failed", ex)
     if s["done"]: return
     mins = now.hour * 60 + now.minute - 570
-    jobs = now.weekday() == 4 and now.day <= 7; rt = 2.0  # CFD round trip (pt)
-    def bmark(c, frac):  # challenge: book B's unit P&L since the last check at the leverage that was in force
-        u = (s["pnl"] + (s["pos"] * (c - s["e"]) if s["pos"] else 0)) / s["open"]
-        if s.get("blev") and abs(u - s.get("u", 0)) > 0: CH.apply(st, "B", u - s.get("u", 0), frac, f"B {now:%H:%M}", jobs=jobs, lev=s["blev"])
-        if s.get("d8lev") and abs(u - s.get("u", 0)) > 0: D8.apply(st, "B", u - s.get("u", 0), s["d8lev"], f"B {now:%H:%M}", jobs=jobs)
-        s["u"] = u
-    if mins >= 385:  # 15:55 -> flat B, open overnight
-        c = float(today.c.iloc[-1])
-        if s["pos"]: s["pnl"] += (c - s["e"]) * s["pos"] - rt; s["trades"].append([str(now.time())[:5], "flat", c]); s["pos"] = 0
-        bmark(c, 1.0)
-        r = s["pnl"] / s["open"] * (2 if jobs else 1)
-        ledger(now.date(), "B", r * W["B"], f"raw {r:+.4%} trades {len(s['trades'])}"); s["done"] = True; CH.raw(st, "B", s["pnl"] / s["open"])
-        D8.start(st, now.date())
-        prev = st.get("on_prev"); st["on_prev"] = c
-        live = st.get("CH", {}).get("state") == "running"
-        if prev and c < prev:  # overnight only after a down day (15:55 < previous 15:55)
-            st["ON"] = dict(entry=c, date=str(now.date()), lev=CH.lev_for(st, "ON", 1.0) if live else None, d8lev=D8.size(st, "ON", 1.0))
-        try:
-            gl = nq5("GLD", "5m", "1d"); st["GOLD"] = dict(entry=float(gl.c.iloc[-1]), date=str(now.date()), lev=CH.lev_for(st, "GOLD", 1.0) if live else None)
-        except Exception as ex: print("gold entry failed", ex)
-        return
-    k = (mins // 30) * 30
-    if k < 30 or s.get("last_k") == k or mins - k > 25: return
-    s["last_k"] = k
-    bar = today[today.index <= today.index[0] + pd.Timedelta(minutes=k)]
-    c = float(bar.c.iloc[-1])
-    hist = []
-    for x in past:
-        g = rth[rth.index.date == x]
-        at = g[g.index <= g.index[0] + pd.Timedelta(minutes=k)]
-        if len(at): hist.append(abs(at.c.iloc[-1] / g.o.iloc[0] - 1))
-    sg = float(np.mean(hist)) if hist else 0.01
-    ub, lb = max(o, s["pc"]) * (1 + sg), min(o, s["pc"]) * (1 - sg)
-    if s["pos"] and ((s["pos"] == 1 and c < ub) or (s["pos"] == -1 and c > lb)):
-        s["pnl"] += (c - s["e"]) * s["pos"] - rt; s["pos"] = 0; s["trades"].append([f"{9 + (30 + k) // 60}:{(30 + k) % 60:02d}", "exit", c])
-    bmark(c, k / 390)
-    if not s["pos"]:
-        if c > ub: s["pos"], s["e"] = 1, c; s["trades"].append([f"{9 + (30 + k) // 60}:{(30 + k) % 60:02d}", "long", c])
-        elif c < lb: s["pos"], s["e"] = -1, c; s["trades"].append([f"{9 + (30 + k) // 60}:{(30 + k) % 60:02d}", "short", c])
-    s["blev"] = CH.lev_for(st, "B", k / 390) if (s["pos"] and st.get("CH", {}).get("state") == "running") else 0.0
-    s["d8lev"] = D8.size(st, "B", 0.6 * (390 - k) / 390, jobs) if s["pos"] else 0.0
+    b_advance(rth, now.date(), s, mins)
+    if mins >= 385: b_finish(rth, now.date(), s)
 
 
 def kl(sym, n=120):
