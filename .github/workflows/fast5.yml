@@ -1,0 +1,20 @@
+name: fast5
+on: workflow_dispatch
+jobs:
+  f:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        sym: [1000PEPEUSDT, DOGEUSDT, WIFUSDT, 1000BONKUSDT, 1000SHIBUSDT, 1000FLOKIUSDT, POPCATUSDT, FARTCOINUSDT, TRUMPUSDT, BTCUSDT, ETHUSDT, SOLUSDT, XRPUSDT]
+        year: [2024, 2025, 2026]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install pandas numpy
+      - run: cd fast5 && python run.py ${{ matrix.sym }} ${{ matrix.year }}
+      - uses: actions/upload-artifact@v4
+        with: {name: "f5-${{ matrix.sym }}-${{ matrix.year }}", path: "fast5/res_*.json"}
