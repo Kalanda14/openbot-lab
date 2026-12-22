@@ -9,7 +9,7 @@ jobs:
         run: |
           python3 - <<'P' >> $GITHUB_OUTPUT
           import datetime as d, json
-          a = d.date(2025, 10, 1); print("m=" + json.dumps([str(a + d.timedelta(7 * i)) for i in range(61)]))
+          a = d.date(2023, 1, 1); print("m=" + json.dumps([str(a + d.timedelta(14 * i)) for i in range(72)]))
           P
   run:
     needs: plan
@@ -18,7 +18,7 @@ jobs:
     strategy: {fail-fast: false, max-parallel: 18, matrix: {d: "${{ fromJson(needs.plan.outputs.m) }}"}}
     steps:
       - uses: actions/checkout@v4
-      - run: pip install -q requests && cd settle && python3 collect.py ${{ matrix.d }} 7
+      - run: pip install -q requests && cd settle && python3 collect.py ${{ matrix.d }} 14
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: "s-${{ matrix.d }}", path: settle/out_*.jsonl}
