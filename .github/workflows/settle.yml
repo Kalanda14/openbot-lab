@@ -1,0 +1,24 @@
+name: settle
+on: workflow_dispatch
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {m: "${{ steps.p.outputs.m }}"}
+    steps:
+      - id: p
+        run: |
+          python3 - <<'P' >> $GITHUB_OUTPUT
+          import datetime as d, json
+          a = d.date(2025, 10, 1); print("m=" + json.dumps([str(a + d.timedelta(7 * i)) for i in range(61)]))
+          P
+  run:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy: {fail-fast: false, max-parallel: 18, matrix: {d: "${{ fromJson(needs.plan.outputs.m) }}"}}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests && cd settle && python3 collect.py ${{ matrix.d }} 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "s-${{ matrix.d }}", path: settle/out_*.jsonl}
