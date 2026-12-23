@@ -31,17 +31,13 @@ RUNNING #1 since 2026-11-27 | equity **EUR 342.88** | trading days used 15/31 | 
 
 ## Day-800 bot (fake EUR400 -> EUR800 in one day, high risk)
 
-attempt from 2026-12-22 | state running  | equity **EUR 343.56**
+attempt from 2026-12-23 | state running  | equity **EUR 400.00**
 
-| time UTC | sleeve | notional x | unit ret | before | after | note |
-|---|---|---|---|---|---|---|
-| 12-23 19:26 | ON | 253.3 | -0.00056 | 400.0 | 343.56 | night 2026-12-22 |
 
-12 days: doubled 17%, ended below 100 8%, no-trade/flat 75%
+13 days: doubled 15%, ended below 100 8%, no-trade/flat 77%
 
 ```
    started   result  equity
-2026-12-02 day over  400.00
 2026-12-03 day over  400.00
 2026-12-04     bust    0.00
 2026-12-07  DOUBLED  800.00
@@ -51,13 +47,13 @@ attempt from 2026-12-22 | state running  | equity **EUR 343.56**
 2026-12-17 day over  400.00
 2026-12-18 day over  400.00
 2026-12-21 day over  148.36
+2026-12-22 day over  343.56
 ```
 
 last 10 ledger rows:
 
 ```
       date sleeve       ret                       note
-2026-12-21   GOLD -0.001201               raw -0.6003%
 2026-12-21      B  0.000000      raw +0.0000% trades 0
 2026-12-21  TREND  0.000000            pos BTC 0 ETH 0
 2026-12-21  CARRY  0.000191              raw +0.00635%
@@ -67,4 +63,5 @@ last 10 ledger rows:
 2026-12-22      B -0.001410      raw -0.2252% trades 2
 2026-12-23     ON -0.000216 raw -0.0557% exit 27809.75
 2026-12-23   GOLD -0.001346               raw -0.6732%
+2026-12-23      B  0.000000      raw +0.0000% trades 0
 ```
