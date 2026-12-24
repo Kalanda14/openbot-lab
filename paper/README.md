@@ -1,11 +1,11 @@
 # Paper bot scoreboard (fake money, started 2026-11-27)
 
-days: 27 | book return: +0.25% | Sharpe so far: +0.53 (needs months to mean anything)
+days: 27 | book return: +0.35% | Sharpe so far: +0.75 (needs months to mean anything)
 
 | sleeve | total return contribution | days |
 |---|---|---|
 | B | +0.120% | 2 |
-| CARRY | +0.665% | 26 |
+| CARRY | +0.771% | 27 |
 | GOLD | -1.129% | 13 |
 | ON | +0.602% | 4 |
 | TREND | +0.000% | 0 |
@@ -54,8 +54,6 @@ last 10 ledger rows:
 
 ```
       date sleeve       ret                       note
-2026-12-21      B  0.000000      raw +0.0000% trades 0
-2026-12-21  TREND  0.000000            pos BTC 0 ETH 0
 2026-12-21  CARRY  0.000191              raw +0.00635%
 2026-12-22   GOLD -0.001292               raw -0.6459%
 2026-12-22  TREND  0.000000            pos BTC 0 ETH 0
@@ -64,4 +62,6 @@ last 10 ledger rows:
 2026-12-23     ON -0.000216 raw -0.0557% exit 27809.75
 2026-12-23   GOLD -0.001346               raw -0.6732%
 2026-12-23      B  0.000000      raw +0.0000% trades 0
+2026-12-23  TREND  0.000000            pos BTC 0 ETH 0
+2026-12-23  CARRY  0.001059              raw +0.03530%
 ```
